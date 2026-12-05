@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Onionvuln-Ai Tools — local privacy utilities</title>
+  <meta name="description" content="Browser-based tools to redact secrets from logs and remove tracking from URLs. Runs entirely in your browser, with no uploads.">
+  <meta property="og:title" content="Onionvuln-Ai Tools">
+  <meta property="og:description" content="Redact secrets from logs and clean tracking from URLs — locally in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://apt-6.github.io/tools/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#080c17">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./">
+      <img src="assets/logo.svg" alt="" width="38" height="38">
+      <span>Onionvuln-Ai <small>tools</small></span>
+    </a>
+    <nav class="site-nav">
+      <a href="#masklog">masklog</a>
+      <a href="#linkclean">linkclean</a>
+      <a href="https://github.com/apt-6" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="pill">100% local · no uploads</p>
+      <h1>Privacy tools that run in your browser.</h1>
+      <p class="lead">Paste a log or a URL. Everything happens on this page — no accounts, no servers, no analytics.</p>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Tools">
+      <button class="tab is-active" role="tab" id="tab-masklog" aria-controls="panel-masklog" aria-selected="true" data-tab="masklog">masklog</button>
+      <button class="tab" role="tab" id="tab-linkclean" aria-controls="panel-linkclean" aria-selected="false" tabindex="-1" data-tab="linkclean">linkclean</button>
+    </div>
+
+    <section class="panel" id="panel-masklog" role="tabpanel" aria-labelledby="tab-masklog">
+      <div class="tool-head">
+        <div>
+          <h2>masklog</h2>
+          <p>Detect and mask secrets and personal data in logs.</p>
+        </div>
+        <a class="btn ghost" href="https://github.com/apt-6/masklog" target="_blank" rel="noopener">Source</a>
+      </div>
+
+      <label for="ml-input">Paste a log or any text</label>
+      <textarea id="ml-input" rows="10" spellcheck="false" placeholder="2026-12-06T10:00:00Z login user=alice@example.com ip=203.0.113.42&#10;api_key=sk_live_EXAMPLE1234567890"></textarea>
+
+      <div class="row">
+        <button class="btn primary" id="ml-scan" type="button">Scan</button>
+        <button class="btn" id="ml-redact" type="button">Redact</button>
+        <button class="btn ghost" id="ml-clear" type="button">Clear</button>
+      </div>
+
+      <p class="stats" id="ml-stats" aria-live="polite"></p>
+
+      <label for="ml-output">Output</label>
+      <pre class="output" id="ml-output" tabindex="0" aria-live="polite"></pre>
+      <div class="row">
+        <button class="btn" id="ml-copy" type="button">Copy output</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-linkclean" role="tabpanel" aria-labelledby="tab-linkclean" hidden>
+      <div class="tool-head">
+        <div>
+          <h2>linkclean</h2>
+          <p>Strip tracking parameters and redact secrets from a URL.</p>
+        </div>
+        <a class="btn ghost" href="https://github.com/apt-6/linkclean" target="_blank" rel="noopener">Source</a>
+      </div>
+
+      <label for="lc-input">URL</label>
+      <input id="lc-input" type="text" spellcheck="false" placeholder="https://shop.example/item?utm_campaign=sale&amp;gclid=123&amp;color=red">
+
+      <div class="options">
+        <label><input type="checkbox" id="lc-tracking" checked> Remove tracking</label>
+        <label><input type="checkbox" id="lc-secrets" checked> Redact secrets</label>
+      </div>
+
+      <label for="lc-keep">Keep parameters (comma separated, optional)</label>
+      <input id="lc-keep" type="text" spellcheck="false" placeholder="ref, page">
+
+      <div class="row">
+        <button class="btn primary" id="lc-clean" type="button">Clean URL</button>
+        <button class="btn ghost" id="lc-clear" type="button">Clear</button>
+      </div>
+
+      <label for="lc-output">Clean URL</label>
+      <pre class="output" id="lc-output" tabindex="0" aria-live="polite"></pre>
+      <ul class="changes" id="lc-changes" aria-live="polite"></ul>
+      <div class="row">
+        <button class="btn" id="lc-copy" type="button">Copy URL</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Built by <a href="https://github.com/apt-6">Onionvuln-Ai</a> · MIT</span>
+    <span>No data leaves this page.</span>
+  </footer>
+
+  <script src="assets/core.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
