@@ -232,6 +232,9 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-2); outline-
   .panel { padding: 16px; }
   .tool-head { flex-direction: column; }
   .site-footer { flex-direction: column; }
+  .site-nav { width: 100%; justify-content: space-between; gap: 8px; font-size: .88rem; }
+  .tabs { flex-wrap: wrap; overflow: visible; }
+  .tab { flex: 1 1 40%; padding: 9px 6px; text-align: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
