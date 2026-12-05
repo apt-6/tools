@@ -1,7 +1,7 @@
 {
   "name": "Onionvuln-Ai Tools",
   "short_name": "OV-Ai Tools",
-  "description": "Redact secrets from logs and clean tracking from URLs, entirely in the browser.",
+  "description": "Redact logs, clean URLs, format JSON and generate passwords — all in your browser.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

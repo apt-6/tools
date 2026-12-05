@@ -11,7 +11,9 @@
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
   var panels = {
     masklog: document.getElementById("panel-masklog"),
-    linkclean: document.getElementById("panel-linkclean")
+    linkclean: document.getElementById("panel-linkclean"),
+    jsonfmt: document.getElementById("panel-jsonfmt"),
+    passgen: document.getElementById("panel-passgen")
   };
 
   function selectTab(name) {
@@ -186,4 +188,102 @@
   document.getElementById("lc-copy").addEventListener("click", function (event) {
     copyText(lcOutput.textContent, event.currentTarget);
   });
+
+  // ---------- jsonfmt ----------
+  var jfInput = document.getElementById("jf-input");
+  var jfOutput = document.getElementById("jf-output");
+  var jfStats = document.getElementById("jf-stats");
+
+  function runJson(spaces) {
+    var result = core.formatJson(jfInput.value, spaces);
+    if (!result.ok) {
+      jfOutput.textContent = "";
+      var where =
+        result.error.line > 0
+          ? " at line " + result.error.line + ", column " + result.error.column
+          : "";
+      jfStats.textContent = "Invalid JSON" + where + " — " + result.error.message;
+      return;
+    }
+
+    jfOutput.textContent = result.output;
+
+    var bits = ["Valid " + result.type];
+    if (result.type === "array") {
+      bits.push(result.keys + " item" + (result.keys === 1 ? "" : "s"));
+    } else if (result.type === "object") {
+      bits.push(result.keys + " key" + (result.keys === 1 ? "" : "s"));
+    }
+    bits.push(result.length + " characters");
+    jfStats.textContent = bits.join(" · ");
+  }
+
+  document.getElementById("jf-format").addEventListener("click", function () {
+    runJson(2);
+  });
+  document.getElementById("jf-minify").addEventListener("click", function () {
+    runJson(0);
+  });
+  document.getElementById("jf-clear").addEventListener("click", function () {
+    jfInput.value = "";
+    jfOutput.textContent = "";
+    jfStats.textContent = "";
+  });
+  document.getElementById("jf-copy").addEventListener("click", function (event) {
+    copyText(jfOutput.textContent, event.currentTarget);
+  });
+
+  // ---------- passgen ----------
+  var pgLength = document.getElementById("pg-length");
+  var pgLengthLabel = document.getElementById("pg-length-label");
+  var pgOutput = document.getElementById("pg-output");
+  var pgStats = document.getElementById("pg-stats");
+  var pgBar = document.getElementById("pg-bar");
+
+  function passgenOptions() {
+    return {
+      length: Number(pgLength.value),
+      lower: document.getElementById("pg-lower").checked,
+      upper: document.getElementById("pg-upper").checked,
+      digits: document.getElementById("pg-digits").checked,
+      symbols: document.getElementById("pg-symbols").checked,
+      excludeAmbiguous: document.getElementById("pg-ambiguous").checked
+    };
+  }
+
+  function generatePassword() {
+    pgLengthLabel.textContent = pgLength.value;
+    try {
+      var result = core.generatePassword(passgenOptions());
+    } catch (error) {
+      pgOutput.textContent = "";
+      pgStats.textContent = error.message;
+      pgBar.style.width = "0%";
+      return;
+    }
+
+    pgOutput.textContent = result.password;
+    pgStats.textContent =
+      result.length +
+      " characters · " +
+      result.charsetSize +
+      "-character alphabet · " +
+      result.entropy +
+      " bits · " +
+      result.strength;
+    pgBar.dataset.level = result.strength;
+    pgBar.style.width = Math.min(100, Math.round((result.entropy / 128) * 100)) + "%";
+  }
+
+  document.getElementById("pg-generate").addEventListener("click", generatePassword);
+  pgLength.addEventListener("input", generatePassword);
+  ["pg-lower", "pg-upper", "pg-digits", "pg-symbols", "pg-ambiguous"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", generatePassword);
+  });
+  document.getElementById("pg-copy").addEventListener("click", function (event) {
+    copyText(pgOutput.textContent, event.currentTarget);
+  });
+
+  pgLengthLabel.textContent = pgLength.value;
+  generatePassword();
 })();

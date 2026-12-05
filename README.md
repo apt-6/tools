@@ -4,12 +4,15 @@
 
 # Onionvuln-Ai Tools
 
-**Browser-based privacy utilities. No uploads, no accounts, no tracking.**
+**Browser-based privacy utilities that run directly on GitHub Pages. No install,
+no sign-up, no uploads.**
 
-Open the live site: **https://apt-6.github.io/tools/**
+### ▶ https://apt-6.github.io/tools/
 
 Direct links: **[masklog](https://apt-6.github.io/tools/#masklog)** ·
-**[linkclean](https://apt-6.github.io/tools/#linkclean)**
+**[linkclean](https://apt-6.github.io/tools/#linkclean)** ·
+**[jsonfmt](https://apt-6.github.io/tools/#jsonfmt)** ·
+**[passgen](https://apt-6.github.io/tools/#passgen)**
 
 ## Tools
 
@@ -17,18 +20,30 @@ Direct links: **[masklog](https://apt-6.github.io/tools/#masklog)** ·
 | --- | --- |
 | **masklog** | Detects and masks secrets and personal data in pasted logs. |
 | **linkclean** | Removes tracking parameters and redacts secrets from URLs. |
+| **jsonfmt** | Formats, validates and minifies JSON, with line/column errors. |
+| **passgen** | Generates passwords with `crypto.getRandomValues` and shows entropy. |
 
-Both tools run entirely in the browser using plain JavaScript. The page makes no
-network requests, stores nothing, and includes no analytics. `scripts/check_site.py`
-enforces that in CI by rejecting `fetch`, `XMLHttpRequest`, `localStorage` and
-similar APIs in the client code.
+Everything runs in the browser with plain JavaScript. The page loads as a static
+site from the `main` branch's `docs/` folder, makes no network requests after
+load, stores nothing, and includes no analytics, no cookies and no third-party
+scripts.
+
+`scripts/check_site.py` enforces that in CI by rejecting `fetch`,
+`XMLHttpRequest`, `localStorage`, `document.cookie` and similar APIs in the
+client code.
+
+## How it is hosted
+
+GitHub Pages serves `docs/` from `main`. There is no build step, no bundler and
+no runtime dependency, so the deployed files are exactly the files in this
+repository.
 
 ## Icons
 
-The logo, favicons and social card are hand-authored: the vector mark lives in
-`docs/assets/logo.svg`, and `scripts/make_icons.py` redraws the same geometry
-with Pillow to produce every PNG. No generative model or stock artwork is
-involved.
+The logo, favicons and social card are hand-authored. The vector mark lives in
+`docs/assets/logo.svg`, and `scripts/make_icons.py` redraws the same shield
+geometry with Pillow to produce every PNG. No generative model or stock artwork
+is involved.
 
 ```bash
 python3 -m pip install pillow
@@ -53,7 +68,7 @@ make serve
 
 ```bash
 make check        # site check ok: 8 local assets, 3 manifest icons, 2 svg files
-make test         # 27 tests passed
+make test         # 39 tests passed
 ```
 
 The browser logic lives in `docs/assets/core.js` (no DOM, no network) and is

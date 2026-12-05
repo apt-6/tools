@@ -196,6 +196,106 @@ test("bare hosts are rejected so the UI can retry with a scheme", function () {
   });
 });
 
+// ------------------------------------------------------------------ jsonfmt
+test("formats valid JSON with two spaces", function () {
+  var result = core.formatJson('{"b":2,"a":[1,3]}', 2);
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(result.type, "object");
+  assert.strictEqual(result.keys, 2);
+  assert.strictEqual(result.output, '{\n  "b": 2,\n  "a": [\n    1,\n    3\n  ]\n}');
+});
+
+test("minifies JSON when spaces is zero", function () {
+  var result = core.formatJson('{\n  "a": 1,\n  "b": [2, 3]\n}', 0);
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(result.output, '{"a":1,"b":[2,3]}');
+});
+
+test("reports a line and column for invalid JSON", function () {
+  var result = core.formatJson('{\n  "a": 1,\n  "b":\n}', 2);
+  assert.strictEqual(result.ok, false);
+  assert.ok(result.error.line >= 2, JSON.stringify(result.error));
+  assert.ok(result.error.column >= 1, JSON.stringify(result.error));
+});
+
+test("rejects empty JSON input", function () {
+  var result = core.formatJson("   ", 2);
+  assert.strictEqual(result.ok, false);
+  assert.strictEqual(result.error.message, "Input is empty.");
+});
+
+test("describes arrays by element count", function () {
+  var result = core.formatJson("[1,2,3]", 0);
+  assert.strictEqual(result.type, "array");
+  assert.strictEqual(result.keys, 3);
+});
+
+// ------------------------------------------------------------------ passgen
+function cycleRandom(start) {
+  var state = start || 0;
+  return function (buffer) {
+    for (var i = 0; i < buffer.length; i += 1) {
+      buffer[i] = state % 256;
+      state = (state + 37) % 256;
+    }
+  };
+}
+
+test("generates a password of the requested length", function () {
+  var result = core.generatePassword({ length: 24, randomBytes: cycleRandom(1) });
+  assert.strictEqual(result.password.length, 24);
+  assert.strictEqual(result.length, 24);
+});
+
+test("generated characters all come from the selected charset", function () {
+  var options = { length: 64, randomBytes: cycleRandom(7) };
+  var charset = core.buildCharset(options).charset;
+  var password = core.generatePassword(options).password;
+  for (var i = 0; i < password.length; i += 1) {
+    assert.ok(charset.indexOf(password.charAt(i)) !== -1, password.charAt(i));
+  }
+});
+
+test("includes at least one character from every selected set", function () {
+  var password = core.generatePassword({ length: 12, randomBytes: cycleRandom(3) }).password;
+  assert.ok(/[a-z]/.test(password));
+  assert.ok(/[A-Z]/.test(password));
+  assert.ok(/[0-9]/.test(password));
+  assert.ok(/[^A-Za-z0-9]/.test(password));
+});
+
+test("can exclude ambiguous characters", function () {
+  var password = core.generatePassword({
+    length: 128,
+    excludeAmbiguous: true,
+    randomBytes: cycleRandom(11)
+  }).password;
+  for (var i = 0; i < core.AMBIGUOUS.length; i += 1) {
+    assert.ok(password.indexOf(core.AMBIGUOUS.charAt(i)) === -1, core.AMBIGUOUS.charAt(i));
+  }
+});
+
+test("entropy equals length times log2 of the charset", function () {
+  var options = { length: 20 };
+  var size = core.buildCharset(options).charset.length;
+  var result = core.generatePassword(options);
+  assert.strictEqual(result.charsetSize, size);
+  assert.ok(Math.abs(result.entropy - Math.round(20 * Math.log2(size) * 10) / 10) < 0.01);
+});
+
+test("rejects an empty character set", function () {
+  assert.throws(function () {
+    core.generatePassword({ lower: false, upper: false, digits: false, symbols: false });
+  });
+});
+
+test("labels password strength by entropy", function () {
+  assert.strictEqual(core.strengthLabel(30), "weak");
+  assert.strictEqual(core.strengthLabel(60), "fair");
+  assert.strictEqual(core.strengthLabel(90), "strong");
+  assert.strictEqual(core.strengthLabel(120), "excellent");
+});
+
 // ------------------------------------------------------------------- result
 if (failures.length) {
   console.error("\n" + failures.length + " test(s) failed:");

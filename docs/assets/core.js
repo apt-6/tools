@@ -206,17 +206,333 @@
     };
   }
 
+  // ---------------------------------------------------------------- jsonfmt
+  function positionToLineColumn(text, position) {
+    if (position < 0) return { line: 0, column: 0 };
+    var before = text.slice(0, position);
+    return {
+      line: before.split("\n").length,
+      column: position - before.lastIndexOf("\n")
+    };
+  }
+
+  // Some engines no longer put a position in JSON.parse errors, so locate the
+  // fault with a small structural scanner. It only runs after JSON.parse has
+  // already rejected the input, so it can never reject valid JSON.
+  function locateJsonError(source) {
+    var i = 0;
+    var n = source.length;
+
+    function fail(message, at) {
+      throw {
+        jsonError: true,
+        message: message,
+        position: at === undefined ? i : at
+      };
+    }
+
+    function ws() {
+      while (i < n && /\s/.test(source.charAt(i))) i += 1;
+    }
+
+    function string() {
+      i += 1;
+      while (i < n) {
+        var c = source.charAt(i);
+        if (c === '"') {
+          i += 1;
+          return;
+        }
+        if (c === "\\") {
+          i += 2;
+          continue;
+        }
+        if (c < " ") fail("Control character in string");
+        i += 1;
+      }
+      fail("Unterminated string", n);
+    }
+
+    function number() {
+      if (source.charAt(i) === "-") i += 1;
+      if (source.charAt(i) === "0") {
+        i += 1;
+      } else if (/[1-9]/.test(source.charAt(i))) {
+        while (/[0-9]/.test(source.charAt(i))) i += 1;
+      } else {
+        fail("Invalid number");
+      }
+      if (source.charAt(i) === ".") {
+        i += 1;
+        if (!/[0-9]/.test(source.charAt(i))) fail("Invalid number");
+        while (/[0-9]/.test(source.charAt(i))) i += 1;
+      }
+      if (/[eE]/.test(source.charAt(i))) {
+        i += 1;
+        if (/[+-]/.test(source.charAt(i))) i += 1;
+        if (!/[0-9]/.test(source.charAt(i))) fail("Invalid number");
+        while (/[0-9]/.test(source.charAt(i))) i += 1;
+      }
+    }
+
+    function object() {
+      i += 1;
+      ws();
+      if (source.charAt(i) === "}") {
+        i += 1;
+        return;
+      }
+      for (;;) {
+        ws();
+        if (source.charAt(i) !== '"') fail("Expected a property name in quotes");
+        string();
+        ws();
+        if (source.charAt(i) !== ":") fail("Expected ':' after property name");
+        i += 1;
+        value();
+        ws();
+        var c = source.charAt(i);
+        if (c === ",") {
+          i += 1;
+          continue;
+        }
+        if (c === "}") {
+          i += 1;
+          return;
+        }
+        fail("Expected ',' or '}' after property value");
+      }
+    }
+
+    function array() {
+      i += 1;
+      ws();
+      if (source.charAt(i) === "]") {
+        i += 1;
+        return;
+      }
+      for (;;) {
+        value();
+        ws();
+        var c = source.charAt(i);
+        if (c === ",") {
+          i += 1;
+          continue;
+        }
+        if (c === "]") {
+          i += 1;
+          return;
+        }
+        fail("Expected ',' or ']' after array element");
+      }
+    }
+
+    function value() {
+      ws();
+      if (i >= n) fail("Unexpected end of input");
+      var c = source.charAt(i);
+      if (c === "{") return object();
+      if (c === "[") return array();
+      if (c === '"') return string();
+      if (c === "-" || (c >= "0" && c <= "9")) return number();
+      if (source.slice(i, i + 4) === "true") {
+        i += 4;
+        return undefined;
+      }
+      if (source.slice(i, i + 5) === "false") {
+        i += 5;
+        return undefined;
+      }
+      if (source.slice(i, i + 4) === "null") {
+        i += 4;
+        return undefined;
+      }
+      fail("Unexpected token '" + c + "'");
+      return undefined;
+    }
+
+    try {
+      value();
+      ws();
+      if (i < n) fail("Unexpected trailing content");
+      return null;
+    } catch (error) {
+      if (error && error.jsonError) {
+        return { message: error.message, position: error.position };
+      }
+      throw error;
+    }
+  }
+
+  function formatJson(text, spaces) {
+    var source = String(text);
+    if (!source.trim()) {
+      return {
+        ok: false,
+        error: { message: "Input is empty.", line: 0, column: 0 },
+        output: "",
+        type: "",
+        keys: 0,
+        length: 0
+      };
+    }
+
+    var value;
+    try {
+      value = JSON.parse(source);
+    } catch (error) {
+      var message = String((error && error.message) || error);
+      var location = /line (\d+) column (\d+)/i.exec(message);
+      var positionMatch = /position (\d+)/i.exec(message);
+      var point = location
+        ? { line: Number(location[1]), column: Number(location[2]) }
+        : positionToLineColumn(source, positionMatch ? Number(positionMatch[1]) : -1);
+
+      if (!location && !positionMatch) {
+        var located = locateJsonError(source);
+        if (located) {
+          point = positionToLineColumn(source, located.position);
+          message = located.message;
+        }
+      }
+
+      return {
+        ok: false,
+        error: { message: message, line: point.line, column: point.column },
+        output: "",
+        type: "",
+        keys: 0,
+        length: 0
+      };
+    }
+
+    var indent = spaces === 0 ? 0 : spaces || 2;
+    var output = indent === 0 ? JSON.stringify(value) : JSON.stringify(value, null, indent);
+
+    return {
+      ok: true,
+      error: null,
+      output: output,
+      type: Array.isArray(value) ? "array" : value === null ? "null" : typeof value,
+      keys: Array.isArray(value)
+        ? value.length
+        : value && typeof value === "object"
+        ? Object.keys(value).length
+        : 0,
+      length: output.length
+    };
+  }
+
+  // --------------------------------------------------------------- passgen
+  var CHARSETS = {
+    lower: "abcdefghijklmnopqrstuvwxyz",
+    upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    digits: "0123456789",
+    symbols: "!@#$%^&*()-_=+[]{};:,.?/"
+  };
+
+  var AMBIGUOUS = "il1Lo0O`'\"|";
+
+  function defaultRandomBytes(buffer) {
+    if (typeof crypto === "undefined" || !crypto.getRandomValues) {
+      throw new Error("This browser does not expose a secure random source.");
+    }
+    crypto.getRandomValues(buffer);
+  }
+
+  function randomInt(max, randomBytes) {
+    if (max <= 0) return 0;
+    var limit = Math.floor(256 / max) * max;
+    var buffer = new Uint8Array(1);
+    for (var attempt = 0; attempt < 1024; attempt += 1) {
+      randomBytes(buffer);
+      if (buffer[0] < limit) return buffer[0] % max;
+    }
+    throw new Error("Random source rejected too many samples.");
+  }
+
+  function buildCharset(options) {
+    options = options || {};
+    var chosen = [];
+    ["lower", "upper", "digits", "symbols"].forEach(function (name) {
+      if (options[name] === false) return;
+      var set = CHARSETS[name];
+      if (options.excludeAmbiguous) {
+        set = set
+          .split("")
+          .filter(function (character) {
+            return AMBIGUOUS.indexOf(character) === -1;
+          })
+          .join("");
+      }
+      if (set) chosen.push(set);
+    });
+    return { sets: chosen, charset: chosen.join("") };
+  }
+
+  function generatePassword(options) {
+    options = options || {};
+    var length = Math.min(256, Math.max(4, Math.trunc(options.length || 20)));
+    var parts = buildCharset(options);
+    if (!parts.charset) {
+      throw new Error("Select at least one character set.");
+    }
+
+    var randomBytes = options.randomBytes || defaultRandomBytes;
+    var characters = [];
+
+    // Guarantee at least one character from every selected set.
+    parts.sets.forEach(function (set) {
+      if (characters.length < length) {
+        characters.push(set.charAt(randomInt(set.length, randomBytes)));
+      }
+    });
+    while (characters.length < length) {
+      characters.push(parts.charset.charAt(randomInt(parts.charset.length, randomBytes)));
+    }
+
+    // Fisher-Yates, driven by the same secure source.
+    for (var i = characters.length - 1; i > 0; i -= 1) {
+      var j = randomInt(i + 1, randomBytes);
+      var swap = characters[i];
+      characters[i] = characters[j];
+      characters[j] = swap;
+    }
+
+    var entropy = length * Math.log2(parts.charset.length);
+    return {
+      password: characters.join(""),
+      length: length,
+      charsetSize: parts.charset.length,
+      entropy: Math.round(entropy * 10) / 10,
+      strength: strengthLabel(entropy)
+    };
+  }
+
+  function strengthLabel(bits) {
+    if (bits < 45) return "weak";
+    if (bits < 70) return "fair";
+    if (bits < 100) return "strong";
+    return "excellent";
+  }
+
   var api = {
     RULES: RULES,
     TRACKING: TRACKING,
     SECRETS: SECRETS,
+    CHARSETS: CHARSETS,
+    AMBIGUOUS: AMBIGUOUS,
     luhn: luhn,
     detect: detect,
     redact: redact,
     preview: preview,
     report: report,
     summary: summary,
-    cleanUrl: cleanUrl
+    cleanUrl: cleanUrl,
+    formatJson: formatJson,
+    buildCharset: buildCharset,
+    generatePassword: generatePassword,
+    strengthLabel: strengthLabel
   };
 
   if (typeof module === "object" && module.exports) {

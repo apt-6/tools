@@ -206,12 +206,12 @@ def make_og(width: int = 1200, height: int = 630) -> Image.Image:
     )
     d.text(
         (104, 362),
-        "Paste a log or a URL. Nothing is uploaded, stored or tracked.",
+        "Four tools. One page. Nothing leaves your browser.",
         font=_font("DejaVuSans.ttf", 26),
         fill=MUTED,
     )
 
-    chips = ["masklog · redact logs", "linkclean · clean URLs"]
+    chips = ["masklog", "linkclean", "jsonfmt", "passgen"]
     x = 104
     for label in chips:
         f = _font("DejaVuSansMono.ttf", 22)
