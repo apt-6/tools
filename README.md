@@ -67,7 +67,7 @@ make serve
 ## Check
 
 ```bash
-make check        # site check ok: 8 local assets, 3 manifest icons, 2 svg files
+make check        # site check ok: 8 local assets, 3 manifest icons, 2 svg files, 43 ids wired
 make test         # 39 tests passed
 ```
 

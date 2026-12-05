@@ -116,11 +116,48 @@ def check_offline() -> None:
         fail("index.html must load core.js before app.js")
 
 
+def check_wiring() -> int:
+    """Every element the page script touches must exist, and tabs must match panels."""
+    with open(INDEX, encoding="utf-8") as handle:
+        html = handle.read()
+    with open(os.path.join(DOCS, "assets", "app.js"), encoding="utf-8") as handle:
+        script = handle.read()
+    with open(os.path.join(DOCS, "assets", "core.js"), encoding="utf-8") as handle:
+        core = handle.read()
+
+    ids = re.findall(r'(?:^|\s)id="([^"]+)"', html)
+    seen = set()
+    for element_id in ids:
+        if element_id in seen:
+            fail(f"duplicate id in index.html: {element_id}")
+        seen.add(element_id)
+
+    for reference in re.findall(r'getElementById\("([^"]+)"\)', script):
+        if reference not in seen:
+            fail(f"app.js references missing id: {reference}")
+
+    for attribute in ("aria-controls", "aria-labelledby"):
+        for reference in re.findall(attribute + r'="([^"]+)"', html):
+            if reference not in seen:
+                fail(f"{attribute} points at missing id: {reference}")
+
+    for tab in re.findall(r'data-tab="([^"]+)"', html):
+        if f"panel-{tab}" not in seen:
+            fail(f"tab has no panel: {tab}")
+
+    for name in set(re.findall(r"core\.([A-Za-z_$][\w$]*)\(", script)):
+        if not re.search(r"\b" + re.escape(name) + r"\s*:", core):
+            fail(f"app.js calls core.{name} but core.js does not export it")
+
+    return len(seen)
+
+
 def main() -> int:
     assets = check_assets()
     icons = check_manifest()
     svgs = check_svgs()
     check_offline()
+    ids = check_wiring()
 
     if errors:
         print("site check FAILED")
@@ -128,7 +165,10 @@ def main() -> int:
             print(f"  - {error}")
         return 1
 
-    print(f"site check ok: {assets} local assets, {icons} manifest icons, {svgs} svg files")
+    print(
+        f"site check ok: {assets} local assets, {icons} manifest icons, "
+        f"{svgs} svg files, {ids} ids wired"
+    )
     return 0
 
 
