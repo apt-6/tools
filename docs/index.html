@@ -12,7 +12,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#07090c">
+  <meta name="theme-color" content="#08090b">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -21,58 +21,76 @@
 </head>
 <body>
   <div class="statusbar">
-    <span class="sb-left">apt-6 <span class="sb-sep">//</span> tools</span>
-    <span class="sb-mid"><span class="dot" aria-hidden="true"></span>local execution mode</span>
-    <span class="sb-right">static &middot; github pages</span>
+    <span class="sb-left">apt-6<span class="sb-sep">/</span>tools</span>
+    <span class="sb-mid"><span class="dot" aria-hidden="true"></span>local execution</span>
+    <span class="sb-right">static &middot; no backend</span>
   </div>
 
   <header class="site-header">
     <a class="brand" href="./">
-      <img class="brand-mark" src="assets/logo.svg" alt="" width="34" height="34">
+      <img class="brand-mark" src="assets/logo.svg" alt="" width="30" height="30">
       <span class="brand-name">onionvuln<span class="brand-punct">/</span>ai</span>
-      <span class="brand-tag">tools</span>
     </a>
     <nav class="site-nav" aria-label="Tools">
-      <a href="#masklog"><b>01</b>masklog</a>
-      <a href="#linkclean"><b>02</b>linkclean</a>
-      <a href="#jsonfmt"><b>03</b>jsonfmt</a>
-      <a href="#passgen"><b>04</b>passgen</a>
+      <a href="#masklog">masklog</a>
+      <a href="#linkclean">linkclean</a>
+      <a href="#jsonfmt">jsonfmt</a>
+      <a href="#passgen">passgen</a>
       <a class="nav-ext" href="https://github.com/apt-6/tools" target="_blank" rel="noopener">source</a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
-      <p class="kicker">// defensive tooling &mdash; no install, no account, no backend</p>
-      <h1>Four tools.<br><span class="hl">Zero network calls.</span></h1>
-      <p class="lead">Redact a log, clean a link, format JSON, generate a password. Every byte is processed in this tab. Nothing is uploaded, stored or analysed anywhere else, and the page keeps working with the network switched off.</p>
+      <div class="hero-copy">
+        <p class="kicker">A field kit for data you would rather not leak</p>
+        <h1>Tools for the things<br>you would <em>rather not</em><br>paste anywhere else.</h1>
+        <p class="lead">Redact a log, strip a link, tidy JSON, roll a password. The work happens in this tab and stops there: no upload, no account, no telemetry. Cut the network after the first load and every tool still does its job.</p>
 
-      <dl class="spec" aria-label="Guarantees">
-        <div class="spec-cell"><dt>runtime</dt><dd>static html</dd></div>
-        <div class="spec-cell"><dt>network</dt><dd class="ok">0 requests</dd></div>
-        <div class="spec-cell"><dt>storage</dt><dd class="ok">0 bytes</dd></div>
-        <div class="spec-cell"><dt>dependencies</dt><dd class="ok">0</dd></div>
-      </dl>
+        <p class="readout">
+          <span class="readout-k">runtime</span> static html
+          <span class="readout-sep" aria-hidden="true">/</span>
+          <span class="readout-k">requests</span> <span class="ok">0</span>
+          <span class="readout-sep" aria-hidden="true">/</span>
+          <span class="readout-k">storage</span> <span class="ok">0 bytes</span>
+          <span class="readout-sep" aria-hidden="true">/</span>
+          <span class="readout-k">deps</span> <span class="ok">0</span>
+        </p>
+      </div>
+
+      <figure class="specimen">
+        <figcaption><span>fig. 01</span><span>masklog, one line</span></figcaption>
+        <div class="specimen-row">
+          <span class="specimen-k">before</span>
+          <pre>api_key=<mark>sk_live_EXAMPLE1234567890</mark></pre>
+        </div>
+        <div class="specimen-op" aria-hidden="true"><span></span>mask</div>
+        <div class="specimen-row">
+          <span class="specimen-k">after</span>
+          <pre>api_key=<mark class="is-safe">[REDACTED:CREDENTIAL]</mark></pre>
+        </div>
+        <p class="specimen-note">The value never leaves the page. Nothing is stored, logged or counted.</p>
+      </figure>
     </section>
 
     <div class="tabs" role="tablist" aria-label="Tools">
-      <button class="tab is-active" role="tab" id="tab-masklog" aria-controls="panel-masklog" aria-selected="true" data-tab="masklog"><span class="tab-n">01</span>masklog</button>
-      <button class="tab" role="tab" id="tab-linkclean" aria-controls="panel-linkclean" aria-selected="false" tabindex="-1" data-tab="linkclean"><span class="tab-n">02</span>linkclean</button>
-      <button class="tab" role="tab" id="tab-jsonfmt" aria-controls="panel-jsonfmt" aria-selected="false" tabindex="-1" data-tab="jsonfmt"><span class="tab-n">03</span>jsonfmt</button>
-      <button class="tab" role="tab" id="tab-passgen" aria-controls="panel-passgen" aria-selected="false" tabindex="-1" data-tab="passgen"><span class="tab-n">04</span>passgen</button>
+      <button class="tab is-active" role="tab" id="tab-masklog" aria-controls="panel-masklog" aria-selected="true" data-tab="masklog"><span class="tab-n">01</span>masklog<span class="tab-hint">logs</span></button>
+      <button class="tab" role="tab" id="tab-linkclean" aria-controls="panel-linkclean" aria-selected="false" tabindex="-1" data-tab="linkclean"><span class="tab-n">02</span>linkclean<span class="tab-hint">urls</span></button>
+      <button class="tab" role="tab" id="tab-jsonfmt" aria-controls="panel-jsonfmt" aria-selected="false" tabindex="-1" data-tab="jsonfmt"><span class="tab-n">03</span>jsonfmt<span class="tab-hint">json</span></button>
+      <button class="tab" role="tab" id="tab-passgen" aria-controls="panel-passgen" aria-selected="false" tabindex="-1" data-tab="passgen"><span class="tab-n">04</span>passgen<span class="tab-hint">keys</span></button>
     </div>
 
     <section class="panel" id="panel-masklog" role="tabpanel" aria-labelledby="tab-masklog">
       <div class="tool-head">
         <div>
-          <h2>masklog <span class="tag">// log redaction</span></h2>
+          <h2>masklog</h2>
           <p>Detect and mask secrets and personal data before a log leaves your machine.</p>
         </div>
         <a class="btn ghost" href="https://github.com/apt-6/masklog" target="_blank" rel="noopener">source</a>
       </div>
 
       <label for="ml-input">paste a log or any text</label>
-      <textarea id="ml-input" rows="10" spellcheck="false" placeholder="2026-12-06T10:00:00Z login user=alice@example.com ip=203.0.113.42&#10;api_key=sk_live_EXAMPLE1234567890"></textarea>
+      <textarea id="ml-input" rows="9" spellcheck="false" placeholder="2026-12-06T10:00:00Z login user=alice@example.com ip=203.0.113.42&#10;api_key=sk_live_EXAMPLE1234567890"></textarea>
 
       <div class="row">
         <button class="btn primary" id="ml-scan" type="button">scan</button>
@@ -92,7 +110,7 @@
     <section class="panel" id="panel-linkclean" role="tabpanel" aria-labelledby="tab-linkclean" hidden>
       <div class="tool-head">
         <div>
-          <h2>linkclean <span class="tag">// url hygiene</span></h2>
+          <h2>linkclean</h2>
           <p>Strip tracking parameters and redact secrets from a URL before you share it.</p>
         </div>
         <a class="btn ghost" href="https://github.com/apt-6/linkclean" target="_blank" rel="noopener">source</a>
@@ -125,14 +143,14 @@
     <section class="panel" id="panel-jsonfmt" role="tabpanel" aria-labelledby="tab-jsonfmt" hidden>
       <div class="tool-head">
         <div>
-          <h2>jsonfmt <span class="tag">// local parse</span></h2>
+          <h2>jsonfmt</h2>
           <p>Format, validate and minify JSON without sending it anywhere.</p>
         </div>
         <a class="btn ghost" href="https://github.com/apt-6/tools" target="_blank" rel="noopener">source</a>
       </div>
 
       <label for="jf-input">json</label>
-      <textarea id="jf-input" rows="10" spellcheck="false" placeholder='{"service":"api","retries":3,"hosts":["a.example","b.example"]}'></textarea>
+      <textarea id="jf-input" rows="9" spellcheck="false" placeholder='{"service":"api","retries":3,"hosts":["a.example","b.example"]}'></textarea>
 
       <div class="row">
         <button class="btn primary" id="jf-format" type="button">format</button>
@@ -152,7 +170,7 @@
     <section class="panel" id="panel-passgen" role="tabpanel" aria-labelledby="tab-passgen" hidden>
       <div class="tool-head">
         <div>
-          <h2>passgen <span class="tag">// csp rng</span></h2>
+          <h2>passgen</h2>
           <p>Generate passwords with the browser's own cryptographic random source.</p>
         </div>
         <a class="btn ghost" href="https://github.com/apt-6/tools" target="_blank" rel="noopener">source</a>
@@ -160,7 +178,7 @@
 
       <div class="split">
         <div>
-          <label for="pg-length">length: <output id="pg-length-label" for="pg-length">20</output></label>
+          <label for="pg-length">length <output id="pg-length-label" for="pg-length">20</output></label>
           <input id="pg-length" type="range" min="8" max="64" value="20">
         </div>
       </div>
@@ -189,9 +207,9 @@
   </main>
 
   <footer class="site-footer">
-    <span class="foot-id"><a href="https://github.com/apt-6">apt-6</a> / onionvuln-ai</span>
-    <span class="foot-claim"><span class="dot" aria-hidden="true"></span>no data leaves this page</span>
-    <span class="foot-legal">MIT &middot; <a href="https://github.com/apt-6/tools">source</a> &middot; <a href="https://github.com/apt-6/tools/releases">releases</a></span>
+    <p class="foot-line"><a href="https://github.com/apt-6">apt-6</a> <span class="sb-sep">/</span> onionvuln-ai <span class="sb-sep">/</span> tools</p>
+    <p class="foot-claim"><span class="dot" aria-hidden="true"></span>nothing leaves this page</p>
+    <p class="colophon">Set in the system serif and monospace. No webfonts, no trackers, no third-party scripts. MIT, <a href="https://github.com/apt-6/tools">source</a> and <a href="https://github.com/apt-6/tools/releases">releases</a> on GitHub.</p>
   </footer>
 
   <script src="assets/core.js"></script>
