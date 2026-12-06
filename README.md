@@ -79,11 +79,6 @@ make test         # 39 tests passed
 The browser logic lives in `docs/assets/core.js` (no DOM, no network) and is
 unit tested in Node; `docs/assets/app.js` only wires the DOM to it.
 
-## Projects
-
-- [masklog](https://github.com/apt-6/masklog) — Python CLI
-- [linkclean](https://github.com/apt-6/linkclean) — Python CLI
-
 ## Related
 
 Part of [apt-6](https://github.com/apt-6), local-first tools for people who handle
