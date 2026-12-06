@@ -4,6 +4,11 @@
 
 # Onionvuln-Ai Tools
 
+[![site](https://github.com/apt-6/tools/actions/workflows/site.yml/badge.svg)](https://github.com/apt-6/tools/actions/workflows/site.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-d9a441)](LICENSE)
+[![site: live](https://img.shields.io/badge/site-live-54e3a1)](https://apt-6.github.io/tools/)
+[![release](https://img.shields.io/github/v/release/apt-6/tools?color=d9a441)](https://github.com/apt-6/tools/releases)
+
 **Browser-based privacy utilities that run directly on GitHub Pages. No install,
 no sign-up, no uploads.**
 
@@ -78,6 +83,24 @@ unit tested in Node; `docs/assets/app.js` only wires the DOM to it.
 
 - [masklog](https://github.com/apt-6/masklog) — Python CLI
 - [linkclean](https://github.com/apt-6/linkclean) — Python CLI
+
+## Related
+
+Part of [apt-6](https://github.com/apt-6), local-first tools for people who handle
+sensitive data:
+
+| Project | Reach for it when |
+| --- | --- |
+| [phishlens](https://github.com/apt-6/phishlens) | you need to know whether a URL is a phishing attempt |
+| [atlas](https://github.com/apt-6/atlas) | you need a research resource rather than a utility |
+| [masklog](https://github.com/apt-6/masklog) | you want the same masking from a terminal or in CI |
+| [linkclean](https://github.com/apt-6/linkclean) | you want the same URL cleaning from a terminal or in CI |
+
+### Keep it offline
+
+The point of these tools is that nothing leaves the page. If that is worth
+keeping true, a star makes the project easier to find than the hosted services
+it replaces: **[★ star apt-6/tools](https://github.com/apt-6/tools)**.
 
 ## License
 
